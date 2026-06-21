@@ -5,6 +5,8 @@
     <param name="tab" type="notebook">
       <page name="from" gui-text="Swap color">
         <param name="first_color" type="color" gui-text="First color"></param>
+        <param name="ignore_opacity" type="bool" 
+               gui-text="Ignore opacity when searching for colors to swap">true</param>
       </page>
       <page name="to" gui-text="With color">
         <param name="second_color" type="color" gui-text="Second color"></param>

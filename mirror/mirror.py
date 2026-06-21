@@ -68,7 +68,7 @@ class Mirror(inkex.Effect):
             a01 = (2 * vx * vy) / denom
             a02 = 2 * (ox * vy - oy * vx) / denom
             mat=[[a00, a01, vy * a02], [a01, -a00, -vx * a02]]
-            obj.transform = inkex.Transform(mat) * obj.transform
+            obj.transform = inkex.Transform(mat) @ obj.transform
             
         else:
             if isinstance(trafo, inkex.Group):
