@@ -1,19 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <inkscape-extension xmlns="http://www.inkscape.org/namespace/inkscape/extension">
-	<_name>Swap colors</_name>
-	<id>org.inkscape.color.swapcolor</id>
-	<dependency type="executable" location="extensions">coloreffect.py</dependency>
-	<dependency type="executable" location="extensions">color_swap.py</dependency>
-	<dependency type="executable" location="extensions">simplestyle.py</dependency>
-	<param name="first_color" type="string" max_length="6" _gui-text="Color 1 (RRGGBB hex):" _gui-description="First color to swap">000000</param>
-	<param name="second_color" type="string" max_length="6" _gui-text="Color 2 (RRGGBB hex):" _gui-description="Second color to swap">000000</param>
-	<effect>
-		<object-type>all</object-type>
-		<effects-menu>
-			<submenu _name="Color"/>
-		</effects-menu>
-	</effect>
-	<script>
-		<command reldir="extensions" interpreter="python">color_swap.py</command>
-	</script>
+    <name>Swap color</name>
+    <id>org.inkscape.color.swap_color</id>
+    <param name="tab" type="notebook">
+      <page name="from" gui-text="Swap color">
+        <param name="first_color" type="color" gui-text="First color"></param>
+      </page>
+      <page name="to" gui-text="With color">
+        <param name="second_color" type="color" gui-text="Second color"></param>
+      </page>
+    </param>
+    <effect>
+        <object-type>all</object-type>
+        <effects-menu>
+            <submenu name="Color"/>
+        </effects-menu>
+    </effect>
+    <script>
+        <command location="inx" interpreter="python">color_swap.py</command>
+    </script>
 </inkscape-extension>
+

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 '''
-based on color_replace.py of Inkscape 0.92.2
-Jens Kober 2017
+based on color_replace.py of Inkscape 1.0beta2
+Jens Kober, 2020
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -17,29 +17,25 @@ You should have received a copy of the GNU General Public License
 along with this program; if not, write to the Free Software
 Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 '''
-import coloreffect
 
 import inkex
 
-class C(coloreffect.ColorEffect):
-  def __init__(self):
-    coloreffect.ColorEffect.__init__(self)
-    self.OptionParser.add_option("-f", "--first_color", action="store", type="string", dest="first_color", default="000000", help="First color to swap")
-    self.OptionParser.add_option("-s", "--second_color", action="store", type="string", dest="second_color", default="000000", help="Second color to swap")
+class SwapColor(inkex.ColorExtension):
+    """Swap color in SVG with another"""
+    def add_arguments(self, pars):
+        pars.add_argument("--tab")
+        pars.add_argument('-f', "--first_color",\
+            default=inkex.Color("black"), type=inkex.Color, help="Swap color")
+        pars.add_argument('-t', "--second_color",\
+            default=inkex.Color("red"), type=inkex.Color, help="With color")
 
-  def colmod(self,r,g,b):
-    this_color = '%02x%02x%02x' % (r, g, b)
+    def modify_color(self, name, color):
+        if color == self.options.first_color:
+            return self.options.second_color
+        elif color == self.options.second_color:
+            return self.options.first_color
+        else:
+            return color
 
-    fir = self.options.first_color.strip('"').replace('#', '').lower()
-    sec = self.options.second_color.strip('"').replace('#', '').lower()
-       
-    #inkex.debug(this_color+"|"+fir+"|"+sec)
-    if this_color == fir:
-      return sec
-    elif this_color == sec:
-      return fir
-    else:
-      return this_color
-
-c = C()
-c.affect()
+if __name__ == '__main__':
+    SwapColor().run()

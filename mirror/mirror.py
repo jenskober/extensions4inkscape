@@ -2,7 +2,7 @@
 """
 Derived from the "envelope" extension by Aaron Spike, aaron@ekips.org
 By Apex 2011
-New version Jens Kober 2017
+New version Jens Kober 2017, 2020
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -19,43 +19,35 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
 """
-import inkex, cubicsuperpath, simpletransform
-from ffgeom import *
+import inkex
+from inkex.localization import inkex_gettext as _
 
-class Project(inkex.Effect):
+class Mirror(inkex.Effect):
     def __init__(self):
             inkex.Effect.__init__(self)
 
     def effect(self):
-        if len(self.options.ids) < 2:
-            inkex.errormsg(_("This extension requires two selected paths. \nThe second path must be exactly two nodes long."))
-            exit()
+        if len(self.options.ids) != 2:
+            raise inkex.AbortExtension(_("This extension requires two selected objects. \nThe second must be a path, exactly two nodes long."))
 
-        #trafo is selected second
-        obj = self.selected[self.options.ids[0]]
-        trafo = self.selected[self.options.ids[1]]
+        # trafo is selected second
+        obj = self.svg.selected[self.options.ids[0]]
+        trafo = self.svg.selected[self.options.ids[1]]
 
-        if trafo.tag == inkex.addNS('path','svg'):
-            #distil trafo into two node points
-            trafoPath = cubicsuperpath.parsePath(trafo.get('d'))
-            t = trafo.get("transform")
-            # if trafo has a transform, we need to translate the points to world coordinates first
-            if t != None:
-                m = simpletransform.parseTransform(t)
-                simpletransform.applyTransformToPath(m,trafoPath)
+        if isinstance(trafo, inkex.PathElement):
+            # distil trafo into two node points
+
+            # first apply any local transform of the path, then convert to cubic superpath
+            trafoPath = trafo.path.transform(trafo.transform).to_superpath()
             if len(trafoPath[0]) != 2:
-                inkex.errormsg(_("This extension requires that the second selected path be two nodes long."))
-                exit()
-            trafoPath = [[Point(csp[1][0],csp[1][1]) for csp in subs] for subs in trafoPath][0][:2]
-
-            #START HERE!!!
+                raise inkex.AbortExtension(_("The second selected object must be exactly two nodes long."))
             
             # origin of mirror line
-            ox = trafoPath[0]['x'] 
-            oy = trafoPath[0]['y']
+            ox = trafoPath[0][0][1][0]
+            oy = trafoPath[0][0][1][1]
             # vector along mirror line
-            vx = trafoPath[1]['x'] - ox
-            vy = trafoPath[1]['y'] - oy
+            vx = trafoPath[0][1][1][0] - ox
+            vy = trafoPath[0][1][1][1] - oy
 
             # the transformation first translates the origin of the mirror line to [0 0], then rotates the mirror line onto the x-axis, 
             # reflects everything over the x-axis, undoes the rotation, and finally undoes the translation
@@ -77,18 +69,16 @@ class Project(inkex.Effect):
             a01 = (2 * vx * vy) / denom
             a02 = 2 * (ox * vy - oy * vx) / denom
             mat=[[a00, a01, vy * a02], [a01, -a00, -vx * a02]]
-            simpletransform.applyTransformToNode(mat,obj)
+            obj.transform = inkex.Transform(mat) * obj.transform
             
         else:
-            if trafo.tag == inkex.addNS('g','svg'):
-                inkex.errormsg(_("The second selected object is a group, not a path.\nTry using the procedure Object->Ungroup."))
+            if isinstance(trafo, inkex.Group):
+                raise inkex.AbortExtension(_("The second selected object is a group, not a path.\nTry using the procedure Object->Ungroup."))
             else:
-                inkex.errormsg(_("The second selected object is not a path.\nTry using the procedure Path->Object to Path."))
-            exit()
+                raise inkex.AbortExtension(_("The second selected object is not a path.\nTry using the procedure Path->Object to Path."))
 
 if __name__ == '__main__':
-    e = Project()
-    e.affect()
+    Mirror().run()
 
 
 # vim: expandtab shiftwidth=4 tabstop=8 softtabstop=4 encoding=utf-8 textwidth=99
