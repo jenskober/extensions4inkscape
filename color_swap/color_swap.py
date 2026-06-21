@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 '''
-based on color_replace.py of Inkscape 1.0beta2
-Jens Kober, 2020
+based on color_replace.py of Inkscape 1.1
+Jens Kober, 2021
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by

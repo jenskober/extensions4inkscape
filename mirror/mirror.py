@@ -27,12 +27,11 @@ class Mirror(inkex.Effect):
             inkex.Effect.__init__(self)
 
     def effect(self):
-        if len(self.options.ids) != 2:
+        if len(self.svg.selection) != 2:
             raise inkex.AbortExtension(_("This extension requires two selected objects. \nThe second must be a path, exactly two nodes long."))
 
         # trafo is selected second
-        obj = self.svg.selected[self.options.ids[0]]
-        trafo = self.svg.selected[self.options.ids[1]]
+        obj, trafo = self.svg.selection
 
         if isinstance(trafo, inkex.PathElement):
             # distil trafo into two node points
