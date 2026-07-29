@@ -11,7 +11,7 @@
         </page>
         <page name="Help" gui-text="Help">
             <label xml:space="preserve">
-Adjusts brightness and saturation of the selected objects's color.
+Adjusts brightness and contrast of the selected objects's color.
       </label>
         </page>
     </param>

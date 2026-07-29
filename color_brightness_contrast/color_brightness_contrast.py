@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
 """
 Adjust brightness and contrast values as in GIMP
-https://medium.com/@jsgreenawalt/replicating-gimps-brightness-contrast-adjustment-in-python-e9c962391162
 based on color_hsl_adjust and color_brighter of Inkscape v1.4.4
+
+https://medium.com/@jsgreenawalt/replicating-gimps-brightness-contrast-adjustment-in-python-e9c962391162
+
+old 2.10.10
+https://github.com/GNOME/gimp/blob/GIMP_2_10_10/app/operations/gimpoperationbrightnesscontrast.c
+
+current (via levels)
+https://github.com/GNOME/gimp/blob/master/app/operations/gimpbrightnesscontrastconfig.c
+https://github.com/GNOME/gimp/blob/master/app/operations/gimpoperationlevels.c
 """
 
 import inkex
@@ -21,7 +29,7 @@ class BrightnessContrast(inkex.ColorExtension):
         value = value / 255.0
 
         # Apply brightness adjustment
-        value = (1.0 + brightness) * value if brightness < 0.0 else (1.0 - brightness) * value + brightness
+        value = value * (1.0 + brightness) if brightness < 0.0 else value + ((1.0 - value) * brightness)
 
         # Apply contrast adjustment (slant)
         value = (value - 0.5) * slant + 0.5
@@ -37,10 +45,10 @@ class BrightnessContrast(inkex.ColorExtension):
             slant = 1.0
 
             if self.options.brightness:
-                brightness = self.options.brightness / 255.0
+                brightness = self.options.brightness / 127.5 / 2.0
 
             if self.options.contrast:
-                slant = math.tan((self.options.contrast / 127.0 + 1.0) * math.pi / 4.0)
+                slant = math.tan((self.options.contrast / 127.5 + 1.0) * math.pi / 4.0)
 
             color.red = self.modify_value(color.red, brightness, slant)
             color.green = self.modify_value(color.green, brightness, slant)
