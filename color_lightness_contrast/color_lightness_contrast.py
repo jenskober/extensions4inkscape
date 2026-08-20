@@ -17,6 +17,8 @@ import inkex
 class LightnessContrast(inkex.ColorExtension):
     """Modify the lightness and contrast of each color"""
 
+    pass_rgba = True
+
     def add_arguments(self, pars):
         pars.add_argument("--tab")
         pars.add_argument("-l", "--lightness", type=float, default=0, help="Adjust lightness")
@@ -30,7 +32,7 @@ class LightnessContrast(inkex.ColorExtension):
 
         # Clip and convert back to [0, 255]
         value = min(max(int(round(value * 255.0)), 0), 255)
-        
+
         return value
 
     def modify_color(self, name, color):
